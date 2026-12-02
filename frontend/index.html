@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Incidencias Centro</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main id="auth-view" class="auth-layout">
+    <section class="auth-intro">
+      <a class="brand brand-light" href="/">
+        <span class="brand-mark">IC</span>
+        <span>Incidencias<span class="brand-muted">Centro</span></span>
+      </a>
+      <div class="intro-copy">
+        <span class="eyebrow">GESTIÓN DEL CENTRO</span>
+        <h1>Un centro mejor empieza por resolverlo.</h1>
+        <p>Comunica incidencias, sigue su estado y mantén a toda la comunidad informada.</p>
+      </div>
+      <div class="intro-footer"><span class="pulse-dot"></span> Plataforma de gestión de incidencias</div>
+    </section>
+
+    <section class="auth-panel">
+      <div class="auth-card">
+        <div class="auth-heading">
+          <span class="eyebrow">BIENVENIDO</span>
+          <h2 id="auth-title">Inicia sesión</h2>
+          <p id="auth-subtitle">Accede para consultar y gestionar tus incidencias.</p>
+        </div>
+        <div class="auth-tabs" role="tablist" aria-label="Acceso">
+          <button class="auth-tab active" id="login-tab" type="button" role="tab">Iniciar sesión</button>
+          <button class="auth-tab" id="register-tab" type="button" role="tab">Crear cuenta</button>
+        </div>
+        <form id="login-form" class="form-stack">
+          <label for="login-email">Correo electrónico</label>
+          <input id="login-email" name="email" type="email" autocomplete="email" placeholder="tu@centro.es" required>
+          <label for="login-password">Contraseña</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Tu contraseña" required>
+          <button class="button button-primary button-wide" type="submit">Entrar <span aria-hidden="true">→</span></button>
+        </form>
+        <form id="register-form" class="form-stack hidden">
+          <label for="register-email">Correo electrónico</label>
+          <input id="register-email" name="email" type="email" autocomplete="email" placeholder="tu@centro.es" required>
+          <label for="register-password">Contraseña</label>
+          <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="6" placeholder="Mínimo 6 caracteres" required>
+          <button class="button button-primary button-wide" type="submit">Crear cuenta <span aria-hidden="true">→</span></button>
+        </form>
+        <p id="auth-message" class="message" aria-live="polite"></p>
+        <p class="auth-note"><span class="lock-icon" aria-hidden="true">▣</span> Tus peticiones se protegen con autenticación JWT.</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="app-view" class="app-shell hidden">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Inicio">
+        <span class="brand-mark">IC</span>
+        <span>Incidencias<span class="brand-muted">Centro</span></span>
+      </a>
+      <div class="side-label">ESPACIO DE TRABAJO</div>
+      <nav class="side-nav" aria-label="Navegación principal">
+        <button class="nav-link active" data-view="incidents" type="button"><span class="nav-icon">▤</span> Incidencias <span id="nav-incident-count" class="nav-count">0</span></button>
+        <button id="users-nav" class="nav-link hidden" data-view="users" type="button"><span class="nav-icon">♙</span> Usuarios</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card"><span class="help-icon">✳</span><strong>¿Necesitas ayuda?</strong><span>Registra una incidencia y le daremos seguimiento.</span></div>
+        <div class="profile">
+          <div id="profile-avatar" class="avatar">U</div>
+          <div class="profile-text"><strong id="profile-email">usuario@centro.es</strong><span id="profile-role">Usuario</span></div>
+          <button id="logout-button" class="icon-button" type="button" aria-label="Cerrar sesión" title="Cerrar sesión">↪</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumbs">Centro <span>/</span> <strong id="breadcrumb-current">Incidencias</strong></div>
+        <div class="topbar-user"><span class="online-dot"></span><span id="topbar-email"></span></div>
+      </header>
+
+      <section id="incidents-view" class="page-content">
+        <div class="page-heading">
+          <div><span class="eyebrow">PANEL DE CONTROL</span><h1>Incidencias</h1><p>Consulta, registra y haz seguimiento de las incidencias del centro.</p></div>
+          <button id="refresh-button" class="button button-secondary" type="button"><span aria-hidden="true">↻</span> Actualizar</button>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card"><span class="stat-label">Total incidencias</span><div><strong id="stat-total">0</strong><span class="stat-icon stat-blue">▤</span></div><span class="stat-caption">Registradas en tu espacio</span></article>
+          <article class="stat-card"><span class="stat-label">Abiertas</span><div><strong id="stat-open">0</strong><span class="stat-icon stat-orange">◷</span></div><span class="stat-caption">Pendientes de atender</span></article>
+          <article class="stat-card"><span class="stat-label">En proceso</span><div><strong id="stat-progress">0</strong><span class="stat-icon stat-violet">⟳</span></div><span class="stat-caption">Actualmente en revisión</span></article>
+          <article class="stat-card"><span class="stat-label">Resueltas</span><div><strong id="stat-resolved">0</strong><span class="stat-icon stat-green">✓</span></div><span class="stat-caption">Incidencias completadas</span></article>
+        </div>
+
+        <section class="content-card">
+          <div class="card-heading">
+            <div><h2>Listado de incidencias</h2><p id="incident-caption">Tus incidencias aparecerán aquí.</p></div>
+            <div class="table-actions"><label class="search-box"><span aria-hidden="true">⌕</span><input id="incident-search" type="search" placeholder="Buscar incidencia..." aria-label="Buscar incidencia"></label></div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>INCIDENCIA</th><th>REPORTADA POR</th><th>FECHA</th><th>ESTADO</th><th class="actions-heading">ACCIONES</th></tr></thead>
+              <tbody id="incidents-table"></tbody>
+            </table>
+            <div id="incidents-empty" class="empty-state hidden"><span class="empty-icon">▤</span><strong>No hay incidencias todavía</strong><span>Cuando registres una incidencia, aparecerá en esta lista.</span></div>
+          </div>
+        </section>
+
+        <section class="content-card report-card">
+          <div class="report-heading"><span class="report-symbol">＋</span><div><h2>Registrar una incidencia</h2><p>Describe lo ocurrido para que podamos ayudarte.</p></div></div>
+          <form id="incident-form" class="incident-form">
+            <label>Título<input name="titulo" maxlength="120" placeholder="Ej. Proyector del aula no funciona" required></label>
+            <label class="description-field">Descripción<textarea name="descripcion" maxlength="100" rows="3" placeholder="Añade los detalles necesarios (máximo 100 caracteres)." required></textarea><small>Máximo 100 caracteres</small></label>
+            <button class="button button-primary" type="submit">Enviar incidencia <span aria-hidden="true">→</span></button>
+          </form>
+        </section>
+        <p id="app-message" class="message" aria-live="polite"></p>
+      </section>
+
+      <section id="users-view" class="page-content hidden">
+        <div class="page-heading">
+          <div><span class="eyebrow">ADMINISTRACIÓN</span><h1>Usuarios</h1><p>Consulta cuentas y administra sus permisos.</p></div>
+          <button id="new-user-button" class="button button-primary" type="button"><span aria-hidden="true">＋</span> Nuevo usuario</button>
+        </div>
+        <section class="content-card">
+          <div class="card-heading"><div><h2>Usuarios del centro</h2><p>Los nuevos usuarios se registran con el rol estándar.</p></div></div>
+          <div class="table-wrap">
+            <table><thead><tr><th>USUARIO</th><th>ROL</th><th>INCIDENCIAS</th><th class="actions-heading">ACCIONES</th></tr></thead><tbody id="users-table"></tbody></table>
+            <div id="users-empty" class="empty-state hidden"><span class="empty-icon">♙</span><strong>No hay usuarios</strong><span>No se encontraron cuentas para mostrar.</span></div>
+          </div>
+        </section>
+        <p id="users-message" class="message" aria-live="polite"></p>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="issue-dialog" class="modal">
+    <form id="issue-edit-form" method="dialog">
+      <div class="modal-heading"><div><span class="eyebrow">GESTIÓN</span><h2>Editar incidencia</h2></div><button class="icon-button modal-close" type="button" data-close-dialog="issue-dialog" aria-label="Cerrar">×</button></div>
+      <input type="hidden" name="id">
+      <label>Título<input name="titulo" maxlength="120" required></label>
+      <label>Descripción<textarea name="descripcion" maxlength="100" rows="4" required></textarea></label>
+      <label>Estado<select name="estado"><option value="ABIERTA">Abierta</option><option value="EN_PROCESO">En proceso</option><option value="RESUELTA">Resuelta</option></select></label>
+      <div class="modal-actions"><button class="button button-secondary" type="button" data-close-dialog="issue-dialog">Cancelar</button><button class="button button-primary" type="submit">Guardar cambios</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="user-dialog" class="modal">
+    <form id="new-user-form" method="dialog">
+      <div class="modal-heading"><div><span class="eyebrow">CUENTAS</span><h2>Crear usuario</h2></div><button class="icon-button modal-close" type="button" data-close-dialog="user-dialog" aria-label="Cerrar">×</button></div>
+      <p class="modal-copy">La cuenta se creará con el rol de usuario estándar.</p>
+      <label>Correo electrónico<input name="email" type="email" autocomplete="email" placeholder="nombre@centro.es" required></label>
+      <label>Contraseña<input name="password" type="password" minlength="6" autocomplete="new-password" placeholder="Mínimo 6 caracteres" required></label>
+      <div class="modal-actions"><button class="button button-secondary" type="button" data-close-dialog="user-dialog">Cancelar</button><button class="button button-primary" type="submit">Crear cuenta</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="detail-dialog" class="modal">
+    <div class="modal-heading"><div><span class="eyebrow">DETALLE</span><h2 id="detail-title">Detalle</h2></div><button class="icon-button modal-close" type="button" data-close-dialog="detail-dialog" aria-label="Cerrar">×</button></div>
+    <div id="detail-content" class="detail-content"></div>
+    <div class="modal-actions"><button class="button button-secondary" type="button" data-close-dialog="detail-dialog">Cerrar</button></div>
+  </dialog>
+</body>
+</html>
