@@ -17,6 +17,8 @@ import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
+import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
@@ -37,12 +39,16 @@ public class SecurityConfig {
                 // Define qué rutas son públicas y cuáles requieren autenticación
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/index.html", "/styles.css", "/app.js").permitAll()
+                        .requestMatchers("/error").permitAll()  // Muestra el error real (400/415...) en vez de un 401 vacío
                         .requestMatchers("/auth/**").permitAll()  // /auth/login y /auth/register son públicos
                         .anyRequest().authenticated()              // Todas las demás rutas requieren autenticación
                 )
 
                 // Configurar validación automática de tokens JWT
                 .oauth2ResourceServer(oauth2 -> oauth2
+                        // En /auth/login y /auth/register se ignora la cabecera Authorization:
+                        // un token caducado o inválido (p. ej. de Postman) no debe impedir iniciar sesión
+                        .bearerTokenResolver(publicAuthAwareTokenResolver())
                         .jwt(jwt -> jwt
                                 .decoder(jwtDecoder())  // Cómo validar el token
                                 .jwtAuthenticationConverter(jwtAuthenticationConverter())  // Cómo extraer roles
@@ -55,6 +61,17 @@ public class SecurityConfig {
                 );
 
         return http.build();
+    }
+
+    private BearerTokenResolver publicAuthAwareTokenResolver() {
+        DefaultBearerTokenResolver delegate = new DefaultBearerTokenResolver();
+        return request -> {
+            String path = request.getServletPath();
+            if ("/auth/login".equals(path) || "/auth/register".equals(path)) {
+                return null;
+            }
+            return delegate.resolve(request);
+        };
     }
 
     @Bean
