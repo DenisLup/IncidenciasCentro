@@ -1,0 +1,20 @@
+USUARIOS DE PRUEBA - INCIDENCIAS CENTRO
+
+1. Administrador
+Correo: admin@centro.es
+Contraseña: Admin123!
+Rol: ROLE_ADMIN
+
+2. Técnico
+Correo: tecnico@centro.es
+Contraseña: Tecnico123!
+Rol: ROLE_TECNICO
+
+3. Usuario
+Correo: usuario@centro.es
+Contraseña: Usuario123!
+Rol: ROLE_USER
+
+NOTA:
+Estas cuentas se crean automaticamente al arrancar la aplicación si aún no existen.
+Las contraseñas están cifradas con BCrypt en la base de datos.
